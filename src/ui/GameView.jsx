@@ -143,7 +143,7 @@ export default function GameView({ puzzle, record, saveRecord, stats, today, isT
       <section className="puzzle-head" aria-labelledby="theme-title">
         {UNLIMITED.enabled && (
           <nav className="mode-switch" aria-label="Game mode">
-            <a href="#" className={unlimited ? '' : 'is-on'} aria-current={unlimited ? undefined : 'page'}>
+            <a href="#daily" className={unlimited ? '' : 'is-on'} aria-current={unlimited ? undefined : 'page'}>
               <span aria-hidden="true">📅</span> Daily
             </a>
             <a href="#unlimited" className={unlimited ? 'is-on' : ''} aria-current={unlimited ? 'page' : undefined}>
@@ -237,7 +237,7 @@ export default function GameView({ puzzle, record, saveRecord, stats, today, isT
                 <button type="button" className="btn-primary" onClick={() => setShowResult(true)}>{Icon.share} Results</button>
               )}
             </div>
-            {!unlimited && !isToday && <a className="btn-ghost result-today" href="#">Play today's puzzle</a>}
+            {!unlimited && !isToday && <a className="btn-ghost result-today" href="#daily">Play today's puzzle</a>}
           </section>
         ) : (
           <Keyboard states={keyStates} onKey={onKey} ready={input.length === puzzle.length} />
@@ -490,7 +490,7 @@ function EndPanel({ puzzle, record, stats, isToday, notify, onRollover, installP
         <div className="next">
           <span className="eyebrow">Next puzzle in</span>
           <Countdown onRollover={onRollover} />
-          {!isToday && <a className="btn-ghost" href="#">Play today's puzzle</a>}
+          {!isToday && <a className="btn-ghost" href="#daily">Play today's puzzle</a>}
         </div>
       )}
       {!unlimited && UNLIMITED.enabled && <a className="btn-ghost try-unlimited" href="#unlimited"><span aria-hidden="true">♾️</span> Can't wait? Play Unlimited</a>}

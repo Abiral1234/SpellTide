@@ -20,16 +20,17 @@ const THEME_ORDER = ['light', 'dark', 'system'];
  *  an explicit light or dark choice is kept. Mirrors the pre-paint script in index.html. */
 function loadSettings() {
   const saved = store.get('settings', {});
-  const s = { theme: 'light', seenHelp: false, ...saved, themeV: 2 };
+  const s = { theme: 'light', ...saved, themeV: 2 };
   if (!saved.themeV && saved.theme !== 'dark') s.theme = 'light';
   store.set('settings', s);
   return s;
 }
 
+/** Unlimited is the home screen when enabled; today's daily puzzle lives at #daily. */
 function parseRoute(hash) {
   const h = hash.replace(/^#/, '');
   if (h === 'archive') return { view: 'archive' };
-  if (h === 'unlimited' && UNLIMITED.enabled) return { view: 'unlimited' };
+  if ((h === 'unlimited' || h === '') && UNLIMITED.enabled) return { view: 'unlimited' };
   const m = h.match(/^day-(\d{4}-\d{2}-\d{2})$/);
   if (m && isDateKey(m[1])) return { view: 'day', date: m[1] };
   return { view: 'today' };
@@ -61,7 +62,7 @@ export default function App() {
   const route = useHashRoute();
   const [records, setRecords] = useState(() => store.get('records', {}));
   const [settings, setSettings] = useState(loadSettings);
-  const [modal, setModal] = useState(() => (store.get('settings', {}).seenHelp ? null : 'help'));
+  const [modal, setModal] = useState(null);
   const [statsTab, setStatsTab] = useState('daily');
   // Unlimited: {n: games started, current: {id, entry, record}, recent: [words], stats}
   const [unlimited, setUnlimited] = useState(() => store.get('unlimited', null));
@@ -139,10 +140,7 @@ export default function App() {
     toastTimer.current = setTimeout(() => setToast((t) => ({ ...t, text: '' })), 2600);
   }, []);
 
-  const closeModal = () => {
-    if (modal === 'help' && !settings.seenHelp) updateSettings({ seenHelp: true });
-    setModal(null);
-  };
+  const closeModal = () => setModal(null);
 
   const cycleTheme = () => {
     const next = THEME_ORDER[(THEME_ORDER.indexOf(settings.theme) + 1) % THEME_ORDER.length];
@@ -186,7 +184,7 @@ export default function App() {
             <button type="button" className="icon-btn" onClick={() => setModal('help')} aria-label="How to play" title="How to play">{Icon.help}</button>
             {ARCHIVE.enabled && <a className={`icon-btn ${route.view === 'archive' ? 'is-active' : ''}`} href="#archive" aria-label="Archive" title="Archive">{Icon.archive}</a>}
           </nav>
-          <a className="brand" href="#" aria-label={`${GAME_NAME}, today's puzzle`}>
+          <a className="brand" href="#" aria-label={`${GAME_NAME}, home`}>
             <span className="brand-mark" aria-hidden="true" dangerouslySetInnerHTML={{ __html: markSvg({ size: 30, id: 'st-tile-head' }) }} />
             <span className="brand-name">{GAME_NAME}</span>
           </a>
@@ -202,7 +200,7 @@ export default function App() {
       <footer className="wrap footer">
         {HAS_GUIDE_PAGE && <><a href="/how-to-play/">How to play {GAME_NAME}</a><span aria-hidden="true">·</span></>}
         <span>New puzzle every midnight, your time</span>
-        {UNLIMITED.enabled && <><span aria-hidden="true">·</span><a href="#unlimited">Play Unlimited</a></>}
+        {UNLIMITED.enabled && <><span aria-hidden="true">·</span><a href="#daily">Play Daily</a></>}
         {HAS_GUIDE_PAGE && <><span aria-hidden="true">·</span><a href="/privacy/">Privacy</a></>}
       </footer>
 
@@ -278,7 +276,7 @@ function ArchiveView({ today, records }) {
   const locked = ARCHIVE.requiresPass && !hasArchivePass();
   return (
     <section className="archive" aria-labelledby="archive-title">
-      <a className="btn-ghost back" href="#">{Icon.back} Today's puzzle</a>
+      <a className="btn-ghost back" href="#daily">{Icon.back} Today's puzzle</a>
       <h1 id="archive-title" className="theme-name">Archive</h1>
       {locked && (
         <div className="pass-card">
@@ -325,7 +323,7 @@ function Paywall({ date }) {
       <div className="pass-card">
         <p className="eyebrow">{ARCHIVE.passName} · coming soon</p>
         <p>Past puzzles will be part of the {ARCHIVE.passName}. Today's puzzle is always free.</p>
-        <a className="btn-primary" href="#">Play today's puzzle</a>
+        <a className="btn-primary" href="#daily">Play today's puzzle</a>
       </div>
     </section>
   );
