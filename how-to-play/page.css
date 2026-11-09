@@ -1,0 +1,19 @@
+.article { display: flex; flex-direction: column; gap: 28px; padding-block: 28px 40px; max-width: calc(40rem + 32px); }
+.article section { display: flex; flex-direction: column; gap: 12px; }
+.article h2 { font-family: var(--font-display); font-weight: 600; font-size: var(--step-2); line-height: 1.15; }
+.article p, .article li, .article dd { max-width: 65ch; }
+.lede { font-size: var(--step-1); line-height: 1.45; }
+.steps { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 8px; }
+.legend.big { flex-direction: column; gap: 8px; font-size: 1.05rem; }
+.legend.big .sym-lg { font-size: 1.5rem; width: 1.2em; text-align: center; }
+.example .sword { margin: 4px 0 0; }
+.table-scroll { overflow-x: auto; }
+.days { border-collapse: collapse; font-variant-numeric: tabular-nums; width: 100%; }
+.days th, .days td { padding: 8px 4px; border-bottom: 1px solid var(--rule); text-align: center; }
+.days thead th { font-size: var(--step--1); color: var(--drift); }
+.days tbody th { text-align: left; color: var(--drift); font-size: var(--step--1); }
+.days td { font-family: var(--font-mono); font-weight: 700; font-size: 1.2rem; }
+.faq { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.faq dt { font-weight: 700; margin-top: 10px; }
+.faq dd { margin: 0; color: var(--drift); }
+.topbar .btn-primary { min-height: 40px; padding: 0 16px; font-size: 0.9rem; }

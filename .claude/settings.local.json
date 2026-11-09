@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -)",
+      "Bash(sed -i '' 's/#e7edf2/#f3f6f9/g; s/#0a1422/#0b1421/g' index.html how-to-play/index.html vite.config.js)",
+      "Bash(npm test *)",
+      "Bash(npm run *)",
+      "Read(//Applications/Google Chrome.app/Contents/MacOS/**)",
+      "Read(//Users/abiral/Library/Caches/**)",
+      "Bash(node -e \"const a=require\\('./src/data/answers.json'\\); console.log\\(JSON.stringify\\(a.slice\\(0,3\\)\\)\\)\")",
+      "Bash(pkill -f \"vite preview --port 4317\")"
+    ]
+  }
+}
