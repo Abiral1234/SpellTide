@@ -137,3 +137,6 @@ npm run deploy                      # builds and uploads dist/ to project "spell
 ## Single-file preview build
 `npm run build:preview-single` writes `dist-single/index.html`, a self-contained copy of the game
 (word lists inlined, no service worker) for sharing as a single page.
+
+
+Live at: https://spelltide.pages.dev/
