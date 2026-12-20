@@ -201,7 +201,7 @@ export default function App() {
         {HAS_GUIDE_PAGE && <><a href="/how-to-play/">How to play {GAME_NAME}</a><span aria-hidden="true">·</span></>}
         <span>New puzzle every midnight, your time</span>
         {UNLIMITED.enabled && <><span aria-hidden="true">·</span><a href="#daily">Play Daily</a></>}
-        {HAS_GUIDE_PAGE && <><span aria-hidden="true">·</span><a href="/privacy/">Privacy</a></>}
+        {HAS_GUIDE_PAGE && <><span aria-hidden="true">·</span><a href="/feedback/">Feedback</a><span aria-hidden="true">·</span><a href="/privacy/">Privacy</a></>}
       </footer>
 
       <div className={`toast ${toast.text ? 'is-on' : ''}`} role="status" aria-live="polite">{toast.text}</div>

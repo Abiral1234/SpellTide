@@ -33,6 +33,7 @@ npm run preview      # serve the production build
 | `public/words/{4..7}.txt` | Valid-guess lists (from the MIT-licensed `an-array-of-english-words`, plus all answers). |
 | `how-to-play/` | Static, crawlable guide page with FAQ structured data (SEO). |
 | `privacy/` | Static privacy policy (game data, analytics, AdSense cookies). |
+| `feedback/` | Feedback form. Posts to `functions/api/feedback.js` (a Cloudflare Pages Function), which stores messages in the KV namespace bound in `wrangler.toml`. Read them with `npm run feedback`. To try the form locally: `npm run build && npx wrangler pages dev dist`. |
 | `scripts/` | Content, word-list, image generators and the validator. `scripts/fonts/` holds Fredoka (SIL OFL) for drawing text in images. |
 | `src/ui/brand.js` | The logo mark (tile + ◐ moon + wave): one definition used by the header, share card and `npm run images`. |
 | `public/brand/` | Logo files: `logo.svg`, `logo-1024.png`, `wordmark(.svg/.png)`, `wordmark-white(.svg/.png)` for dark backgrounds. |

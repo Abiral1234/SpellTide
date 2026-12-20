@@ -1,0 +1,9 @@
+# Cloudflare Pages configuration. `npm run deploy` uploads dist/ plus the functions/ folder.
+name = "spelltide"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
+
+# Where the feedback form (functions/api/feedback.js) stores messages. Read them with `npm run feedback`.
+[[kv_namespaces]]
+binding = "FEEDBACK"
+id = "62353e3e47fc4a43bec2b815f0c6fbc2"

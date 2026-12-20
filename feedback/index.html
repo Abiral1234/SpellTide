@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Feedback · %APP_NAME%</title>
+    <meta name="description" content="Tell us what you think of %APP_NAME%: report a bug, suggest a word or theme, or share an idea." />
+    <link rel="canonical" href="%SITE_URL%/feedback/" />
+    <meta name="theme-color" content="#eef7f7" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Feedback · %APP_NAME%" />
+    <meta property="og:description" content="Report a bug, suggest a word or theme, or share an idea." />
+    <meta property="og:url" content="%SITE_URL%/feedback/" />
+    <meta property="og:image" content="%SITE_URL%/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Fredoka:wght@500;600;700&display=swap" />
+    <link rel="stylesheet" href="/src/ui/styles.css" />
+    <link rel="stylesheet" href="/how-to-play/page.css" />
+    <script>
+      var t = 'light'; // light is the default; keep in sync with loadSettings() in src/ui/App.jsx
+      try { var s = JSON.parse(localStorage.getItem('%STORAGE_PREFIX%settings') || '{}'); if (s.themeV || s.theme === 'dark') t = s.theme || 'light'; } catch (e) {}
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    </script>
+    %ANALYTICS_HEAD%
+    %ADS_HEAD%
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/"><img class="brand-mark" src="/favicon.svg" alt="" width="30" height="30" /><span class="brand-name">%APP_NAME%</span></a>
+        <a class="btn-primary" href="/#daily">Play today</a>
+      </div>
+    </header>
+
+    <main class="wrap article">
+      <h1 class="theme-name">Feedback</h1>
+      <p class="lede">Found a bug, spotted a word that should be accepted, or have an idea for a theme? Tell us anything.</p>
+
+      <form id="feedback-form" class="feedback-form" novalidate>
+        <div class="field">
+          <label for="fb-message">Your feedback</label>
+          <textarea id="fb-message" name="message" rows="7" maxlength="2000" required aria-describedby="fb-count"></textarea>
+          <p class="small hint" id="fb-count">Up to 2000 characters.</p>
+        </div>
+        <div class="field">
+          <label for="fb-email">Email <span class="optional">(optional)</span></label>
+          <input id="fb-email" name="email" type="email" maxlength="200" autocomplete="email" aria-describedby="fb-email-hint" />
+          <p class="small hint" id="fb-email-hint">Only if you'd like a reply. We won't use it for anything else.</p>
+        </div>
+        <!-- Honeypot: hidden from people, filled in by bots. -->
+        <div class="hp" aria-hidden="true">
+          <label for="fb-website">Leave this field empty</label>
+          <input id="fb-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <p class="form-status" id="fb-status" role="alert" hidden></p>
+        <p><button class="btn-primary" type="submit" id="fb-submit">Send feedback</button></p>
+      </form>
+
+      <section id="fb-thanks" class="thanks" tabindex="-1" hidden>
+        <h2>Thank you!</h2>
+        <p>Your feedback has been sent. We read every message.</p>
+        <p><a class="btn-primary" href="/#daily">Back to the game</a></p>
+      </section>
+
+      <noscript><p>The form needs JavaScript. %CONTACT_FEEDBACK%</p></noscript>
+    </main>
+    <footer class="wrap footer"><a href="/">%APP_NAME%</a><span aria-hidden="true">·</span><a href="/how-to-play/">How to play</a><span aria-hidden="true">·</span><a href="/privacy/">Privacy</a></footer>
+
+    <script>
+      (function () {
+        var MAX = 2000;
+        var form = document.getElementById('feedback-form');
+        var message = document.getElementById('fb-message');
+        var count = document.getElementById('fb-count');
+        var status = document.getElementById('fb-status');
+        var button = document.getElementById('fb-submit');
+        var thanks = document.getElementById('fb-thanks');
+
+        function fail(text, field) {
+          status.textContent = text;
+          status.hidden = false;
+          if (field) field.focus();
+        }
+
+        message.addEventListener('input', function () {
+          var n = message.value.length;
+          count.textContent = n ? n + ' / ' + MAX + ' characters' : 'Up to ' + MAX + ' characters.';
+        });
+
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          status.hidden = true;
+          if (!message.value.trim()) return fail('Please write a message first.', message);
+          if (!form.email.checkValidity()) return fail("That email address doesn't look right. Fix it or leave it blank.", form.email);
+
+          button.disabled = true;
+          button.textContent = 'Sending…';
+          fetch('/api/feedback', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: message.value, email: form.email.value, website: form.website.value }),
+          })
+            .then(function (res) {
+              return res.json().catch(function () { return {}; }).then(function (data) {
+                if (!res.ok) throw new Error(data.error || '');
+                form.hidden = true;
+                thanks.hidden = false;
+                thanks.focus();
+              });
+            })
+            .catch(function (err) {
+              button.disabled = false;
+              button.textContent = 'Send feedback';
+              fail(err.message || "Couldn't send your feedback. Check your connection and try again.");
+            });
+        });
+      })();
+    </script>
+  </body>
+</html>

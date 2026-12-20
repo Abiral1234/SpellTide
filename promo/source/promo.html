@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spelltide promo</title>
+<style>
+@font-face { font-family: 'Fredoka'; font-weight: 700; src: url('assets/Fredoka-Bold.ttf'); }
+@font-face { font-family: 'Fredoka'; font-weight: 500; src: url('assets/Fredoka-Medium.ttf'); }
+:root {
+  --sea: #eef7f7; --foam: #fff; --ink: #10243a; --drift: #566a7d; --rule: #d2dee5;
+  --tide: #0b8576; --tide-deep: #076457; --tide-wash: #d3f1eb;
+  --coral: #c2461f; --coral-soft: #ff8a63; --coral-wash: #ffe5da; --brass: #8a5d00; --brass-wash: #fff1c7;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--sea); }
+body { font-family: 'Fredoka', system-ui, sans-serif; color: var(--ink); }
+#stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--sea); }
+#stage > * { position: absolute; }
+.glow { border-radius: 50%; filter: blur(90px); }
+#g1 { width: 900px; height: 900px; left: -320px; top: 300px; background: rgba(40, 200, 175, .30); }
+#g2 { width: 900px; height: 900px; right: -360px; top: 1050px; background: rgba(255, 150, 110, .26); }
+
+/* phone */
+#phone { left: 0; top: 0; transform-origin: 0 0; padding: 11px; border-radius: 58px; background: #0d1c2c;
+  box-shadow: 0 0 0 1.5px #2a3d52 inset, 0 40px 70px -30px rgba(16,36,58,.55), 0 10px 24px -8px rgba(16,36,58,.25); will-change: transform; }
+#phone iframe { display: block; width: 390px; height: 780px; border: 0; border-radius: 48px; background: var(--sea); }
+
+/* caption band */
+#band { left: 0; top: 0; width: 1080px; height: 400px; background: linear-gradient(var(--sea) 0, var(--sea) 310px, rgba(238,247,247,0) 100%); }
+#caps { left: 0; top: 0; }
+#band, #caps, #taps, #grow, #tideA, #tideB, #intro, #outro, .glow { pointer-events: none; }
+.cap { position: absolute; left: 0; top: 0; width: 1080px; height: 330px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; opacity: 0; padding-top: 34px; }
+.cap .eye { font-weight: 700; font-size: 30px; letter-spacing: .14em; text-transform: uppercase; color: var(--tide); background: var(--tide-wash); padding: 8px 24px; border-radius: 999px; margin-bottom: 20px; white-space: nowrap; }
+.cap .eye.sym { letter-spacing: .02em; text-transform: none; background: #fff; color: var(--drift); box-shadow: 0 0 0 2px var(--rule) inset; font-weight: 500; }
+.cap .eye.sym b.h { color: var(--tide); } .cap .eye.sym b.n { color: var(--coral); } .cap .eye.sym b { font-weight: 700; margin-left: 14px; } .cap .eye.sym b:first-child { margin-left: 0; }
+.cap h2 { font-weight: 700; font-size: 86px; line-height: 1.04; letter-spacing: -.01em; }
+.cap h2 em { font-style: normal; color: var(--tide); }
+.cap h2 em.c { color: var(--coral); }
+
+.tap { width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; background: rgba(16,36,58,.22); box-shadow: 0 0 0 3px rgba(255,255,255,.7); opacity: 0; pointer-events: none; }
+
+/* words-grow scene */
+#grow { inset: 0; opacity: 0; }
+#grow h2 { position: absolute; top: 250px; width: 100%; text-align: center; font-size: 104px; line-height: 1.02; font-weight: 700; }
+#grow h2 em { font-style: normal; color: var(--tide); }
+#grow .sub { position: absolute; top: 510px; width: 100%; text-align: center; font-size: 44px; font-weight: 500; color: var(--drift); }
+#grow .sub b { color: var(--ink); }
+.row { position: absolute; left: 84px; height: 100px; display: flex; align-items: center; gap: 11px; }
+.row .day { width: 150px; font-size: 40px; font-weight: 700; color: var(--drift); }
+.row.sun .day { color: var(--coral); }
+.t { width: 96px; height: 96px; border-radius: 22px; background: linear-gradient(#22b8a0, #0b8576); box-shadow: 0 7px 0 var(--tide-deep); color: #fff; font-size: 56px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.row.sun .t { background: linear-gradient(#ff9a76, #e2643c); box-shadow: 0 7px 0 #a83b18; }
+#chips { position: absolute; top: 1690px; width: 100%; display: flex; justify-content: center; gap: 22px; }
+.chip { font-size: 40px; font-weight: 700; padding: 18px 34px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 2px var(--rule) inset, 0 12px 24px -14px rgba(16,36,58,.4); }
+
+/* tide overlay + intro/outro */
+#tideB, #tideA { inset: 0; }
+#tideB { background: #7fdccb; }
+#tideA { background: radial-gradient(1200px 900px at 20% 10%, #2cc3aa 0, rgba(44,195,170,0) 60%), linear-gradient(160deg, #17a48f 0, #0b8576 45%, #065247 100%); }
+.bub { border-radius: 50%; background: rgba(255,255,255,.10); }
+#intro, #outro { inset: 0; color: #fff; text-align: center; opacity: 0; }
+#intro > *, #outro > * { position: absolute; left: 0; width: 100%; }
+.logo { width: 300px !important; height: 300px; left: 390px !important; border-radius: 72px; filter: drop-shadow(0 30px 40px rgba(3,50,43,.45)); }
+#tiles { top: 800px; display: flex; justify-content: center; gap: 10px; }
+#tiles .it { width: 104px; height: 124px; border-radius: 24px; background: #fff; color: var(--ink); box-shadow: 0 9px 0 rgba(3,60,52,.55); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 68px; font-weight: 700; line-height: 1; }
+#tiles .it i { font-style: normal; font-size: 24px; margin-top: 6px; color: var(--tide); }
+#tiles .it.n { background: var(--coral-wash); color: var(--coral); } #tiles .it.n i { color: var(--coral); }
+#tag { top: 1010px; font-size: 58px; font-weight: 500; }
+#o-name { top: 760px; font-size: 168px; font-weight: 700; letter-spacing: -.01em; text-shadow: 0 10px 0 rgba(3,60,52,.45); }
+#o-line { top: 990px; font-size: 62px; font-weight: 500; }
+#o-url { top: 1170px; display: flex; justify-content: center; }
+#o-url span { background: #fff; color: var(--tide-deep); font-size: 66px; font-weight: 700; padding: 30px 60px; border-radius: 999px; box-shadow: 0 12px 0 rgba(3,60,52,.5); }
+#o-foot { top: 1400px; font-size: 42px; font-weight: 500; opacity: .9; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="glow" id="g1"></div><div class="glow" id="g2"></div>
+
+  <div id="phone"><iframe id="app" src="about:blank"></iframe></div>
+
+  <div id="band"></div>
+  <div id="caps"></div>
+
+  <div id="grow">
+    <h2>Words <em>grow</em><br>all week</h2>
+    <p class="sub"><b>4 letters</b> on Monday → <b>7</b> on Sunday</p>
+    <div id="rows"></div>
+    <div id="chips"><span class="chip">🔥 Streaks</span><span class="chip">📊 Stats</span><span class="chip">🌙 Dark mode</span></div>
+  </div>
+
+  <div id="taps"></div>
+
+  <div id="tideB"></div>
+  <div id="tideA"><div id="bubs"></div></div>
+
+  <div id="intro">
+    <img class="logo" id="i-logo" src="assets/logo.svg" style="top:400px">
+    <div id="tiles"></div>
+    <div id="tag">A daily themed word puzzle</div>
+  </div>
+  <div id="outro">
+    <img class="logo" id="o-logo" src="assets/logo.svg" style="top:390px">
+    <div id="o-name">Spelltide</div>
+    <div id="o-line">Today's puzzle is waiting</div>
+    <div id="o-url"><span>spelltide.pages.dev</span></div>
+    <div id="o-foot">Free in your browser · No download · No sign-up</div>
+  </div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const E = {
+  out: (k) => 1 - Math.pow(1 - k, 3),
+  inn: (k) => k * k * k,
+  io: (k) => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2),
+  back: (k) => { const c = 1.9; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); },
+};
+
+// ── timeline (seconds) ─────────────────────────────────────────
+const T = window.TL = {
+  introOut: 2.9, phoneIn: 3.2, phoneOut: 26.2, grow: 26.7, growOut: 30.1, outro: 30.3, end: 35,
+};
+const BEZ = 11;
+// camera: app point (fx,fy) is placed at stage (sx,sy) with scale s
+const BASE = { s: 1.9, fx: 195, fy: 0, sx: 540, sy: 372 };
+const CAM = [
+  [0, BASE], [10.45, BASE],
+  [11.0, { s: 2.3, fx: 195, fy: 330, sx: 540, sy: 960 }],
+  [12.3, { s: 2.3, fx: 195, fy: 330, sx: 540, sy: 960 }],
+  [12.9, { s: 2.45, fx: 195, fy: 215, sx: 540, sy: 720 }],
+  [15.2, { s: 2.45, fx: 195, fy: 215, sx: 540, sy: 720 }],
+  [15.75, BASE], [20.6, BASE],
+  [21.3, { s: 2.5, fx: 195, fy: 440, sx: 540, sy: 1090 }],
+  [22.95, { s: 2.5, fx: 195, fy: 440, sx: 540, sy: 1090 }],
+  [23.45, BASE], [99, BASE],
+];
+function cam(t) {
+  let i = 0; while (i < CAM.length - 2 && t >= CAM[i + 1][0]) i++;
+  const [ta, a] = CAM[i], [tb, b] = CAM[i + 1];
+  const k = E.io(seg(t, ta, tb));
+  const c = {}; for (const p in a) c[p] = lerp(a[p], b[p], k);
+  let dy = 0;
+  if (t < T.phoneIn + 1) dy = (1 - E.out(seg(t, T.phoneIn, T.phoneIn + 0.9))) * 1750;
+  if (t > T.phoneOut) dy = E.inn(seg(t, T.phoneOut, T.phoneOut + 0.6)) * 1900;
+  return { s: c.s, tx: c.sx - (c.fx + BEZ) * c.s, ty: c.sy - (c.fy + BEZ) * c.s + dy };
+}
+let curCam = cam(0);
+window.appToStage = (x, y) => ({ x: curCam.tx + (x + BEZ) * curCam.s, y: curCam.ty + (y + BEZ) * curCam.s });
+
+const CAPS = [
+  [3.7, 6.2, '<span class="eye">Every day</span><h2>One new<br><em>themed</em> word</h2>'],
+  [6.2, 9.0, '<span class="eye">The goal</span><h2>Find it in<br><em>7 guesses</em></h2>'],
+  [9.0, 12.4, '<span class="eye sym"><b class="h">●</b> right spot <b class="n">◐</b> wrong spot <b>○</b> not in word</span><h2>Feedback you<br>read <em class="c">by symbol</em></h2>'],
+  [12.4, 15.5, '<span class="eye">Up to 3 per puzzle</span><h2>Stuck?<br><em class="c">Reveal a clue</em></h2>'],
+  [15.5, 19.5, '<span class="eye">Fewer guesses, better score</span><h2>Solve it.<br><em>Make a splash.</em></h2>'],
+  [19.5, 23.5, '<span class="eye">No spoilers</span><h2>Share your<br><em>result card</em></h2>'],
+  [23.5, 26.3, '<span class="eye">Can\'t wait for tomorrow?</span><h2>Play <em>Unlimited</em> ♾️</h2>'],
+];
+const capEls = CAPS.map(([, , html]) => { const d = document.createElement('div'); d.className = 'cap'; d.innerHTML = html; $('#caps').appendChild(d); return d; });
+
+// intro tiles
+const NAME = 'SPELLTIDE', SYM = '●●◐●●●◐●●';
+const itEls = [...NAME].map((ch, i) => { const d = document.createElement('div'); d.className = 'it' + (SYM[i] === '◐' ? ' n' : ''); d.innerHTML = ch + '<i>' + SYM[i] + '</i>'; $('#tiles').appendChild(d); return d; });
+
+// grow rows
+const WEEK = [['Mon', 'MOON'], ['Tue', 'STAR'], ['Wed', 'COMET'], ['Thu', 'ORBIT'], ['Fri', 'PLANET'], ['Sat', 'GALAXY'], ['Sun', 'NEPTUNE']];
+const rowEls = WEEK.map(([d, w], r) => {
+  const row = document.createElement('div'); row.className = 'row' + (r === 6 ? ' sun' : ''); row.style.top = (680 + r * 134) + 'px';
+  row.innerHTML = `<span class="day">${d}</span>` + [...w].map((c) => `<span class="t">${c}</span>`).join('');
+  $('#rows').appendChild(row); return row;
+});
+
+// bubbles on the tide
+const BUBS = Array.from({ length: 14 }, (_, i) => { const d = document.createElement('div'); d.className = 'bub'; d.style.position = 'absolute'; $('#bubs').appendChild(d);
+  const r = (n) => { const x = Math.sin((i + 1) * 12.9898 * n) * 43758.5453; return x - Math.floor(x); };
+  return { d, x: r(1) * 1080, y: r(2) * 1920, size: 40 + r(3) * 220, sp: 18 + r(4) * 40, ph: r(5) * 6.28 }; });
+
+// taps (ripples) registered by the renderer
+const taps = [];
+window.addTap = (x, y, t) => { const d = document.createElement('div'); d.className = 'tap'; d.style.position = 'absolute'; $('#taps').appendChild(d); taps.push({ d, x, y, t }); };
+
+function wave(level, t, amp, k, speed, ph) {
+  const pts = [];
+  for (let x = 0; x <= 1080; x += 30) pts.push(`${x}px ${(level + amp * Math.sin(x * k + t * speed + ph) + amp * .45 * Math.sin(x * k * 2.3 - t * speed * 1.4)).toFixed(1)}px`);
+  return `polygon(${pts.join(',')},1080px 1920px,0 1920px)`;
+}
+
+window.render = (t) => {
+  // tide level: y of the surface. Starts full (above screen), drains, then rises for the outro.
+  let level = -140;
+  if (t >= T.introOut) level = lerp(-140, 2080, E.io(seg(t, T.introOut, T.introOut + 0.95)));
+  if (t >= T.outro - 0.1) level = lerp(2080, -140, E.io(seg(t, T.outro - 0.1, T.outro + 0.9)));
+  const vis = level < 2060;
+  $('#tideA').style.display = $('#tideB').style.display = vis ? '' : 'none';
+  if (vis) {
+    $('#tideA').style.clipPath = wave(level, t, 26, 0.0085, 2.6, 0);
+    $('#tideB').style.clipPath = wave(level - 34, t, 30, 0.0072, -2.1, 1.7);
+    for (const b of BUBS) { const y = ((b.y - t * b.sp) % 2100 + 2100) % 2100 - 150; b.d.style.cssText += `;width:${b.size}px;height:${b.size}px;left:${b.x + Math.sin(t * .7 + b.ph) * 24 - b.size / 2}px;top:${y}px`; }
+  }
+
+  // intro
+  const io = 1 - seg(t, T.introOut - 0.25, T.introOut + 0.1);
+  $('#intro').style.opacity = t < T.introOut + 0.2 ? io : 0;
+  $('#intro').style.transform = `translateY(${(1 - io) * 120}px)`;
+  const lk = seg(t, 0.15, 0.75);
+  $('#i-logo').style.transform = `scale(${lk ? E.back(lk) : 0}) rotate(${(1 - E.out(lk)) * -14}deg)`;
+  itEls.forEach((el, i) => { const k = seg(t, 0.7 + i * 0.07, 1.1 + i * 0.07); el.style.transform = `translateY(${(1 - E.back(k)) * 70}px) scale(${.5 + .5 * E.back(k)})`; el.style.opacity = seg(t, 0.7 + i * 0.07, 0.85 + i * 0.07);
+    const sk = seg(t, 1.5 + i * 0.05, 1.75 + i * 0.05); el.lastChild.style.opacity = sk; el.lastChild.style.transform = `scale(${E.back(sk)})`; });
+  const tk = seg(t, 1.75, 2.2); $('#tag').style.opacity = tk; $('#tag').style.transform = `translateY(${(1 - E.out(tk)) * 30}px)`;
+
+  // phone
+  curCam = cam(t);
+  const ph = $('#phone');
+  ph.style.display = t > T.phoneIn - 0.1 && t < T.phoneOut + 0.7 ? '' : 'none';
+  ph.style.transform = `translate(${curCam.tx.toFixed(2)}px,${curCam.ty.toFixed(2)}px) scale(${curCam.s.toFixed(4)})`;
+  $('#band').style.opacity = seg(t, T.phoneIn, T.phoneIn + 0.3) * (1 - seg(t, T.phoneOut, T.phoneOut + 0.4));
+
+  // captions
+  CAPS.forEach(([a, b], i) => { const el = capEls[i]; const kin = seg(t, a, a + 0.4), kout = seg(t, b - 0.28, b);
+    el.style.opacity = t < a || t > b ? 0 : E.out(kin) * (1 - kout);
+    el.style.transform = `translateY(${(1 - E.out(kin)) * 36 - E.inn(kout) * 26}px)`; });
+
+  // taps
+  for (const p of taps) { const k = seg(t, p.t, p.t + 0.36); p.d.style.opacity = t < p.t || k >= 1 ? 0 : (1 - k) * .95; p.d.style.left = p.x + 'px'; p.d.style.top = p.y + 'px'; p.d.style.transform = `scale(${.35 + .75 * E.out(k)})`; }
+
+  // grow scene
+  const g = $('#grow'); const gk = seg(t, T.grow, T.grow + 0.4) * (1 - seg(t, T.growOut, T.growOut + 0.3));
+  g.style.opacity = gk; g.style.display = gk > 0 ? '' : 'none';
+  if (gk > 0) {
+    const hk = seg(t, T.grow, T.grow + 0.5); g.querySelector('h2').style.transform = `translateY(${(1 - E.out(hk)) * 50}px)`;
+    g.querySelector('.sub').style.opacity = seg(t, T.grow + 0.35, T.grow + 0.7);
+    rowEls.forEach((row, r) => { const t0 = T.grow + 0.45 + r * 0.2;
+      row.firstChild.style.opacity = seg(t, t0, t0 + 0.2);
+      [...row.querySelectorAll('.t')].forEach((el, c) => { const k = seg(t, t0 + c * 0.045, t0 + c * 0.045 + 0.32); el.style.opacity = k > 0 ? 1 : 0; el.style.transform = `scale(${k ? E.back(k) : 0})`; }); });
+    [...document.querySelectorAll('.chip')].forEach((el, i) => { const k = seg(t, T.grow + 2.1 + i * 0.12, T.grow + 2.5 + i * 0.12); el.style.opacity = k; el.style.transform = `translateY(${(1 - E.back(k)) * 40}px)`; });
+  }
+
+  // outro
+  const o = $('#outro'); o.style.opacity = t > T.outro + 0.3 ? 1 : 0;
+  const pop = (sel, t0, d = 0.5) => { const k = seg(t, t0, t0 + d); const el = $(sel); el.style.opacity = seg(t, t0, t0 + 0.2); el.style.transform = `translateY(${(1 - E.back(k)) * 60}px) scale(${.8 + .2 * E.back(k)})`; };
+  const ok = seg(t, T.outro + 0.5, T.outro + 1.1); $('#o-logo').style.transform = `scale(${ok ? E.back(ok) : 0})`;
+  pop('#o-name', T.outro + 0.8); pop('#o-line', T.outro + 1.15); pop('#o-url', T.outro + 1.5); pop('#o-foot', T.outro + 1.9);
+  const pulse = 1 + 0.025 * Math.sin((t - T.outro) * 4.2) * seg(t, T.outro + 2.2, T.outro + 2.6);
+  $('#o-url span').style.display = 'inline-block'; $('#o-url span').style.transform = `scale(${pulse})`;
+};
+render(0);
+</script>
+</body>
+</html>

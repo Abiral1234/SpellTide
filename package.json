@@ -13,6 +13,7 @@
     "words": "node scripts/build-wordlist.mjs",
     "images": "node scripts/make-images.mjs",
     "validate": "node scripts/validate.mjs",
+    "feedback": "node scripts/read-feedback.mjs",
     "deploy": "npm run build && wrangler pages deploy dist --project-name spelltide"
   },
   "dependencies": {

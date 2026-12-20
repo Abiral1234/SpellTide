@@ -38,6 +38,9 @@ function siteTokens({ single = false } = {}) {
     CONTACT: cfg.CONTACT_EMAIL
       ? `Questions about privacy? Email <a href="mailto:${cfg.CONTACT_EMAIL}">${cfg.CONTACT_EMAIL}</a>.`
       : 'Questions about privacy? Contact the site owner.',
+    CONTACT_FEEDBACK: cfg.CONTACT_EMAIL
+      ? `You can email <a href="mailto:${cfg.CONTACT_EMAIL}">${cfg.CONTACT_EMAIL}</a> instead.`
+      : '',
   };
   return {
     name: 'site-tokens',
@@ -54,7 +57,7 @@ function seoFiles() {
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\n\nSitemap: ${cfg.SITE_URL}/sitemap.xml\n` });
       this.emitFile({
         type: 'asset', fileName: 'sitemap.xml',
-        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${cfg.SITE_URL}/</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>\n  <url><loc>${cfg.SITE_URL}/how-to-play/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>\n  <url><loc>${cfg.SITE_URL}/privacy/</loc><lastmod>${today}</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>\n</urlset>\n`,
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${cfg.SITE_URL}/</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>\n  <url><loc>${cfg.SITE_URL}/how-to-play/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>\n  <url><loc>${cfg.SITE_URL}/feedback/</loc><lastmod>${today}</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>\n  <url><loc>${cfg.SITE_URL}/privacy/</loc><lastmod>${today}</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>\n</urlset>\n`,
       });
       if (adsClient) {
         // Google's authorised-seller line: certification ID f08c47fec0942fa0 is the same for every publisher.
@@ -96,7 +99,7 @@ export default defineConfig(({ mode }) => {
               globPatterns: ['**/*.{js,css,html,svg,png,txt}'],
               globIgnores: ['brand/**'], // logo files for social/AdSense: not needed offline
               navigateFallback: '/index.html',
-              navigateFallbackDenylist: [/^\/how-to-play/, /^\/privacy/],
+              navigateFallbackDenylist: [/^\/how-to-play/, /^\/privacy/, /^\/feedback/, /^\/api\//],
               runtimeCaching: [
                 {
                   urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,
@@ -113,7 +116,7 @@ export default defineConfig(({ mode }) => {
     },
     build: single
       ? { outDir: 'dist-single', emptyOutDir: true, copyPublicDir: false }
-      : { rolldownOptions: { input: { main: here('./index.html'), howto: here('./how-to-play/index.html'), privacy: here('./privacy/index.html') } } },
+      : { rolldownOptions: { input: { main: here('./index.html'), howto: here('./how-to-play/index.html'), privacy: here('./privacy/index.html'), feedback: here('./feedback/index.html') } } },
     test: { include: ['tests/**/*.test.js'] },
   };
 });

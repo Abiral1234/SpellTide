@@ -17,3 +17,20 @@
 .faq dt { font-weight: 700; margin-top: 10px; }
 .faq dd { margin: 0; color: var(--drift); }
 .topbar .btn-primary { min-height: 40px; padding: 0 16px; font-size: 0.9rem; }
+
+/* Feedback form (/feedback/) */
+.feedback-form { display: flex; flex-direction: column; gap: 20px; }
+.feedback-form[hidden], .thanks[hidden] { display: none; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-weight: 700; }
+.field .optional { font-weight: 400; color: var(--drift); }
+.field textarea, .field input {
+  width: 100%; font: inherit; color: var(--ink); background: var(--foam);
+  border: 1px solid var(--rule); border-radius: var(--radius); padding: 12px 14px;
+}
+.field textarea { resize: vertical; min-height: 8em; line-height: 1.45; }
+.field .hint { color: var(--drift); margin: 0; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.form-status { margin: 0; padding: 10px 14px; border-radius: var(--radius); background: var(--coral-wash); color: var(--ink); border: 1px solid var(--coral); }
+.thanks { padding: 20px; border-radius: var(--radius); background: var(--tide-wash); }
+.thanks:focus { outline: none; }
