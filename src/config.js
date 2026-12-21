@@ -15,6 +15,9 @@ export const DESCRIPTION =
 /** Shown on the privacy page as the contact for privacy questions. AdSense reviewers expect one. */
 export const CONTACT_EMAIL = 'abiral.pokhrel99@gmail.com';
 
+/** Who makes the game, named on the About page. Empty = the page leaves out "Who makes it". */
+export const MAKER_NAME = 'Abiral';
+
 /** Public URL of the deployed site (no trailing slash). Update after adding a custom domain. */
 export const SITE_URL = 'https://spelltide.pages.dev';
 

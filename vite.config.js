@@ -39,6 +39,12 @@ function siteTokens({ single = false } = {}) {
     CONTACT: cfg.CONTACT_EMAIL
       ? `Questions about privacy? Email <a href="mailto:${cfg.CONTACT_EMAIL}">${cfg.CONTACT_EMAIL}</a>.`
       : 'Questions about privacy? Contact the site owner.',
+    ABOUT_MAKER: cfg.MAKER_NAME
+      ? `<section>
+        <h2>Who makes it</h2>
+        <p>${cfg.GAME_NAME} is made by ${cfg.MAKER_NAME}. Questions and ideas go straight to ${cfg.MAKER_NAME} through the <a href="/contact/">contact page</a>.</p>
+      </section>`
+      : '',
     CONTACT_EMAIL_LINE: cfg.CONTACT_EMAIL
       ? `Email us at <a href="mailto:${cfg.CONTACT_EMAIL}">${cfg.CONTACT_EMAIL}</a>. We read every message.`
       : 'Use the feedback form below. We read every message.',
