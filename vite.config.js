@@ -4,6 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { fileURLToPath } from 'node:url';
 import * as cfg from './src/config.js';
+import { publicNumbers } from './src/core/pastPuzzles.js';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -38,6 +39,9 @@ function siteTokens({ single = false } = {}) {
     CONTACT: cfg.CONTACT_EMAIL
       ? `Questions about privacy? Email <a href="mailto:${cfg.CONTACT_EMAIL}">${cfg.CONTACT_EMAIL}</a>.`
       : 'Questions about privacy? Contact the site owner.',
+    CONTACT_EMAIL_LINE: cfg.CONTACT_EMAIL
+      ? `Email us at <a href="mailto:${cfg.CONTACT_EMAIL}">${cfg.CONTACT_EMAIL}</a>. We read every message.`
+      : 'Use the feedback form below. We read every message.',
     CONTACT_FEEDBACK: cfg.CONTACT_EMAIL
       ? `You can email <a href="mailto:${cfg.CONTACT_EMAIL}">${cfg.CONTACT_EMAIL}</a> instead.`
       : '',
@@ -55,9 +59,16 @@ function seoFiles() {
     generateBundle() {
       const today = new Date().toISOString().slice(0, 10);
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\n\nSitemap: ${cfg.SITE_URL}/sitemap.xml\n` });
+      const pages = [
+        ['/', 'daily', '1.0'], ['/how-to-play/', 'monthly', '0.8'], ['/puzzles/', 'daily', '0.8'], ['/about/', 'monthly', '0.5'],
+        ['/contact/', 'yearly', '0.3'], ['/feedback/', 'yearly', '0.3'], ['/privacy/', 'yearly', '0.3'],
+        // Past puzzles public at build time; later ones are found through /puzzles/, which a Pages Function keeps current.
+        ...publicNumbers(cfg.START_DATE).map((n) => [`/puzzles/${n}/`, 'yearly', '0.5']),
+      ];
+      const urls = pages.map(([path, freq, prio]) => `  <url><loc>${cfg.SITE_URL}${path}</loc><lastmod>${today}</lastmod><changefreq>${freq}</changefreq><priority>${prio}</priority></url>`);
       this.emitFile({
         type: 'asset', fileName: 'sitemap.xml',
-        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${cfg.SITE_URL}/</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>\n  <url><loc>${cfg.SITE_URL}/how-to-play/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>\n  <url><loc>${cfg.SITE_URL}/feedback/</loc><lastmod>${today}</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>\n  <url><loc>${cfg.SITE_URL}/privacy/</loc><lastmod>${today}</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>\n</urlset>\n`,
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`,
       });
       if (adsClient) {
         // Google's authorised-seller line: certification ID f08c47fec0942fa0 is the same for every publisher.
@@ -97,9 +108,11 @@ export default defineConfig(({ mode }) => {
             },
             workbox: {
               globPatterns: ['**/*.{js,css,html,svg,png,txt}'],
-              globIgnores: ['brand/**'], // logo files for social/AdSense: not needed offline
+              // Logo files for social/AdSense aren't needed offline. The puzzles page is a template the server fills in.
+              globIgnores: ['brand/**', 'puzzles/**', '404.html'],
               navigateFallback: '/index.html',
-              navigateFallbackDenylist: [/^\/how-to-play/, /^\/privacy/, /^\/feedback/, /^\/api\//],
+              // Only the game itself falls back offline; every other address goes to the network (real pages, real 404s).
+              navigateFallbackAllowlist: [/^\/$/, /^\/\?/],
               runtimeCaching: [
                 {
                   urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,
@@ -116,7 +129,8 @@ export default defineConfig(({ mode }) => {
     },
     build: single
       ? { outDir: 'dist-single', emptyOutDir: true, copyPublicDir: false }
-      : { rolldownOptions: { input: { main: here('./index.html'), howto: here('./how-to-play/index.html'), privacy: here('./privacy/index.html'), feedback: here('./feedback/index.html') } } },
+      : { rolldownOptions: { input: { main: here('./index.html'), howto: here('./how-to-play/index.html'), privacy: here('./privacy/index.html'), feedback: here('./feedback/index.html'),
+          about: here('./about/index.html'), contact: here('./contact/index.html'), puzzles: here('./puzzles/index.html'), notfound: here('./404.html') } } },
     test: { include: ['tests/**/*.test.js'] },
   };
 });

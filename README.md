@@ -34,6 +34,9 @@ npm run preview      # serve the production build
 | `how-to-play/` | Static, crawlable guide page with FAQ structured data (SEO). |
 | `privacy/` | Static privacy policy (game data, analytics, AdSense cookies). |
 | `feedback/` | Feedback form. Posts to `functions/api/feedback.js` (a Cloudflare Pages Function), which stores messages in the KV namespace bound in `wrangler.toml`. Read them with `npm run feedback`. To try the form locally: `npm run build && npx wrangler pages dev dist`. |
+| `about/`, `contact/` | Static About and Contact pages (the contact email comes from `CONTACT_EMAIL`). |
+| `puzzles/` | Past puzzles. `functions/puzzles/[[path]].js` (a Pages Function) serves `/puzzles/` and `/puzzles/<number>/` from `src/core/pastPuzzles.js`, filling the built `puzzles/index.html` template. A day appears once it has ended in every time zone; the answer sits in a closed `<details>`. |
+| `404.html` | Not-found page. Its presence makes Cloudflare Pages answer unknown addresses with a real 404 instead of the game. |
 | `scripts/` | Content, word-list, image generators and the validator. `scripts/fonts/` holds Fredoka (SIL OFL) for drawing text in images. |
 | `src/ui/brand.js` | The logo mark (tile + ◐ moon + wave): one definition used by the header, share card and `npm run images`. |
 | `public/brand/` | Logo files: `logo.svg`, `logo-1024.png`, `wordmark(.svg/.png)`, `wordmark-white(.svg/.png)` for dark backgrounds. |
@@ -57,6 +60,13 @@ today's answer or any daily answer in the next `UNLIMITED.skipUpcomingDays` (30)
 avoids the player's last `recentMemory` (150) unlimited words while others remain. Games are
 stored under the `unlimited` key in localStorage with their own stats (wins in a row, not days),
 and never touch daily records or the daily streak. Set `UNLIMITED.enabled = false` to hide it.
+
+## Sound and vibration
+Cues (key, delete, error, tile reveal, clue, win, loss) are plain data in `src/core/cues.js`: notes and
+vibration patterns. `src/platform/cues.js` plays them with Web Audio (no audio files) and `navigator.vibrate`.
+Players switch each one on or off in Settings. Sound starts on for phones and tablets, off for computers.
+iPhones have no vibration API, so there the game toggles a hidden Safari switch control (iOS 17.4+) for a single
+light tick per cue. It's an unofficial trick: Apple can change it, and then iPhones simply get sound only.
 
 ## Analytics (privacy-friendly, optional)
 No cookies or personal data. Off by default. Set `ANALYTICS` in `src/config.js`:

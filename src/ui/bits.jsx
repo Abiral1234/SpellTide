@@ -13,8 +13,8 @@ export const Icon = {
   archive: (
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></svg>
   ),
-  theme: (
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16Z" className="fill" /></svg>
+  settings: (
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="2.6" /><circle cx="8" cy="17" r="2.6" /></svg>
   ),
   back: (
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
@@ -188,6 +188,20 @@ export function AdSlot({ slot }) {
         data-adtest={import.meta.env.DEV ? 'on' : undefined}
       />
     </aside>
+  );
+}
+
+/** An on/off row for the settings popup. The whole row is the tap target. */
+export function Switch({ label, hint, on, onToggle }) {
+  const id = useId();
+  return (
+    <button type="button" className="setting switch-row" role="switch" aria-checked={Boolean(on)} aria-labelledby={`${id}-l`} aria-describedby={`${id}-h`} onClick={onToggle}>
+      <span>
+        <span className="setting-name" id={`${id}-l`}>{label}</span>
+        <span className="muted small" id={`${id}-h`}>{hint}</span>
+      </span>
+      <span className="switch" aria-hidden="true" />
+    </button>
   );
 }
 

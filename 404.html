@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Page not found · %APP_NAME%</title>
+    <meta name="description" content="This page could not be found." />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#eef7f7" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Page not found" />
+    <meta property="og:description" content="This page could not be found." />
+    <meta property="og:image" content="%SITE_URL%/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Fredoka:wght@500;600;700&display=swap" />
+    <link rel="stylesheet" href="/src/ui/styles.css" />
+    <link rel="stylesheet" href="/how-to-play/page.css" />
+    <script>
+      var t = 'light'; // light is the default; keep in sync with loadSettings() in src/ui/App.jsx
+      try { var s = JSON.parse(localStorage.getItem('%STORAGE_PREFIX%settings') || '{}'); if (s.themeV || s.theme === 'dark') t = s.theme || 'light'; } catch (e) {}
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    </script>
+    %ANALYTICS_HEAD%
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/"><img class="brand-mark" src="/favicon.svg" alt="" width="30" height="30" /><span class="brand-name">%APP_NAME%</span></a>
+        <a class="btn-primary" href="/#daily">Play today</a>
+      </div>
+    </header>
+
+    <main class="wrap article">
+      <p class="eyebrow">404</p>
+      <h1 class="theme-name">That page washed away</h1>
+      <p class="lede">We couldn't find the page you were looking for. It may have moved, or the address may have a typo.</p>
+      <ul class="steps">
+        <li><a href="/#daily">Play today's puzzle</a></li>
+        <li><a href="/how-to-play/">Read how to play</a></li>
+        <li><a href="/puzzles/">Browse past puzzles</a></li>
+      </ul>
+    </main>
+    <footer class="wrap footer"><a href="/">%APP_NAME%</a><span aria-hidden="true">·</span><a href="/how-to-play/">How to play</a><span aria-hidden="true">·</span><a href="/puzzles/">Past puzzles</a><span aria-hidden="true">·</span><a href="/about/">About</a><span aria-hidden="true">·</span><a href="/contact/">Contact</a><span aria-hidden="true">·</span><a href="/feedback/">Feedback</a><span aria-hidden="true">·</span><a href="/privacy/">Privacy</a></footer>
+  </body>
+</html>

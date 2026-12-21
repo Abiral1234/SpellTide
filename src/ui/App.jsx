@@ -8,19 +8,21 @@ import {
 import { book, bank, HAS_GUIDE_PAGE } from '../game-setup.js';
 import { store, todayKey, applyTheme } from '../platform/web.js';
 import { initAnalytics, track } from '../platform/analytics.js';
+import { setCues, playCue, isTouchDevice, canPlaySound, canVibrate } from '../platform/cues.js';
 import { hasArchivePass } from '../platform/entitlements.js';
 import GameView from './GameView.jsx';
 import { markSvg } from './brand.js';
-import { Icon, Legend, Modal, StatsBlock, SymbolWord, AdSlot, TideGauge } from './bits.jsx';
+import { Icon, Legend, Modal, StatsBlock, SymbolWord, Switch, AdSlot, TideGauge } from './bits.jsx';
 
-const THEME_ORDER = ['light', 'dark', 'system'];
+const THEMES = [['light', 'Light'], ['dark', 'Dark'], ['system', 'Match device']];
 
 /** Settings with light as the default theme. Players saved before v2 got the old
  *  'system' default written automatically, so that one value moves to light once;
- *  an explicit light or dark choice is kept. Mirrors the pre-paint script in index.html. */
+ *  an explicit light or dark choice is kept. Mirrors the pre-paint script in index.html.
+ *  Sound starts on for phones and tablets and off for computers. */
 function loadSettings() {
   const saved = store.get('settings', {});
-  const s = { theme: 'light', ...saved, themeV: 2 };
+  const s = { theme: 'light', sound: isTouchDevice(), haptics: true, ...saved, themeV: 2 };
   if (!saved.themeV && saved.theme !== 'dark') s.theme = 'light';
   store.set('settings', s);
   return s;
@@ -76,6 +78,7 @@ export default function App() {
   }, []);
 
   useEffect(() => { applyTheme(settings.theme); }, [settings.theme]);
+  useEffect(() => { setCues(settings); }, [settings]);
 
   // Anonymous retention events, once per load.
   useEffect(() => {
@@ -142,10 +145,14 @@ export default function App() {
 
   const closeModal = () => setModal(null);
 
-  const cycleTheme = () => {
-    const next = THEME_ORDER[(THEME_ORDER.indexOf(settings.theme) + 1) % THEME_ORDER.length];
-    updateSettings({ theme: next });
-    notify(`Theme: ${next === 'system' ? 'match device' : next}`);
+  /** Turning sound or vibration on plays a sample of just that one. */
+  const toggleCue = (key) => {
+    const on = !settings[key];
+    updateSettings({ [key]: on });
+    if (!on) return;
+    setCues({ [key]: true });
+    playCue('clue');
+    setCues({ ...settings, [key]: true });
   };
 
   const stats = useMemo(() => computeStats(records, today, MAX_GUESSES), [records, today]);
@@ -190,25 +197,35 @@ export default function App() {
           </a>
           <nav className="tools tools-right" aria-label="Stats and settings">
             <button type="button" className="icon-btn" onClick={openStats} aria-label="Statistics" title="Statistics">{Icon.stats}</button>
-            <button type="button" className="icon-btn" onClick={cycleTheme} aria-label={`Colour theme: ${settings.theme}. Change`} title="Light / dark">{Icon.theme}</button>
+            <button type="button" className="icon-btn" onClick={() => setModal('settings')} aria-label="Settings" title="Settings">{Icon.settings}</button>
           </nav>
         </div>
       </header>
 
       <main id="main" className={`wrap ${isGame ? 'is-game' : ''}`}>{main}</main>
 
-      <footer className="wrap footer">
-        {HAS_GUIDE_PAGE && <><a href="/how-to-play/">How to play {GAME_NAME}</a><span aria-hidden="true">·</span></>}
-        <span>New puzzle every midnight, your time</span>
-        {UNLIMITED.enabled && <><span aria-hidden="true">·</span><a href="#daily">Play Daily</a></>}
-        {HAS_GUIDE_PAGE && <><span aria-hidden="true">·</span><a href="/feedback/">Feedback</a><span aria-hidden="true">·</span><a href="/privacy/">Privacy</a></>}
-      </footer>
+      {/* The full site footer and the About text are plain HTML in index.html, after #root. */}
+      {!HAS_GUIDE_PAGE && <footer className="wrap footer"><span>New puzzle every midnight, your time</span></footer>}
 
       <div className={`toast ${toast.text ? 'is-on' : ''}`} role="status" aria-live="polite">{toast.text}</div>
       <div className="sr-only" aria-live="polite">{announcement}</div>
 
       <Modal open={modal === 'help'} onClose={closeModal} title="How to play">
         <HelpContent today={today} />
+      </Modal>
+      <Modal open={modal === 'settings'} onClose={closeModal} title="Settings">
+        <div className="settings">
+          {canPlaySound() && <Switch label="Sound" hint="Key taps, guesses and wins" on={settings.sound} onToggle={() => toggleCue('sound')} />}
+          {canVibrate() && <Switch label="Vibration" hint="Small buzzes as you play" on={settings.haptics} onToggle={() => toggleCue('haptics')} />}
+          <div className="setting">
+            <span className="setting-name" id="theme-label">Theme</span>
+            <div className="seg" role="group" aria-labelledby="theme-label">
+              {THEMES.map(([id, name]) => (
+                <button type="button" key={id} className={settings.theme === id ? 'is-on' : ''} aria-pressed={settings.theme === id} onClick={() => updateSettings({ theme: id })}>{name}</button>
+              ))}
+            </div>
+          </div>
+        </div>
       </Modal>
       <Modal open={modal === 'stats'} onClose={closeModal} title="Your statistics">
         {UNLIMITED.enabled && (

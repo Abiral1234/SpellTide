@@ -1,0 +1,15 @@
+/* Past puzzles (/puzzles/ and /puzzles/<number>/), rendered by functions/puzzles/[[path]].js */
+.puzzle-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.puzzle-list li { border-bottom: 1px solid var(--rule); }
+.puzzle-list a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px 4px; color: var(--ink); text-decoration: none; }
+.puzzle-list a:hover .pl-theme { text-decoration: underline; }
+.pl-num { font-family: var(--font-mono); font-weight: 700; color: var(--drift); min-width: 3.5em; }
+.pl-theme { font-weight: 700; flex: 1; }
+.pl-meta { color: var(--drift); font-size: var(--step--1); }
+.puzzle-meta { color: var(--drift); margin: 0; }
+.past-clues { margin: 0; padding-left: 1.3em; list-style: decimal; display: flex; flex-direction: column; gap: 8px; }
+.answer-box { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--foam); padding: 4px 16px; }
+.answer-box summary { cursor: pointer; font-weight: 700; padding: 10px 0; }
+.answer-box[open] { padding-bottom: 16px; }
+.answer-word { font-family: var(--font-mono); font-weight: 700; font-size: 1.6rem; letter-spacing: 0.12em; margin: 4px 0 8px; }
+.puzzle-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }

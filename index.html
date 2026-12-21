@@ -45,12 +45,29 @@
   <body>
     <div id="root"></div>
     <noscript>
-      <main style="max-width:34rem;margin:2rem auto;padding:0 16px;font-family:system-ui,sans-serif">
-        <h1>%APP_NAME%</h1>
-        <p>%DESCRIPTION%</p>
-        <p>Please turn on JavaScript to play. <a href="/how-to-play/">Read how to play</a>.</p>
-      </main>
+      <p class="wrap noscript-note">Please turn on JavaScript to play %APP_NAME%. You can still read <a href="/how-to-play/">how to play</a> and browse <a href="/puzzles/">past puzzles</a>.</p>
     </noscript>
+    <!-- Plain HTML so readers and search engines see what the site is before the game loads. -->
+    <section class="wrap home-about" aria-labelledby="home-about-title">
+      <h2 id="home-about-title" class="home-about-title">%APP_NAME%: %TAGLINE%</h2>
+      <p>%APP_NAME% is a free word game with one new puzzle every day. Each puzzle has a theme, such as Space, Bakery or Pirates, and a hidden word that fits it. You have %MAX_GUESSES% guesses to find the word. After each guess, every letter gets a symbol: ● for the right letter in the right spot, ◐ for a letter that is in the word but somewhere else, and ○ for a letter that isn't in the word at all.</p>
+      <p>The word length follows a rising tide through the week. Monday and Tuesday words have %MIN_LEN% letters, Wednesday and Thursday have 5, Friday and Saturday have 6, and Sunday's word has %MAX_LEN%. If you get stuck, you can reveal up to %MAX_CLUES% clues, from vague to specific. Your score is the guesses you used plus the clues you revealed, so lower is better.</p>
+      <p>Everyone gets the same word on the same date, and a new puzzle appears at midnight in your own time zone. When you finish, you'll see a short fact about the answer and a spoiler-free result you can share with friends. Want more than one a day? Unlimited mode gives you random themed puzzles, as many as you like, without touching your daily streak.</p>
+      <p>There's no account and no sign-up. Your stats and streak stay in your browser. %APP_NAME% also works offline and can be added to your home screen like an app.</p>
+      <ul class="home-links">
+        <li><a href="/how-to-play/">How to play, with examples and tips</a></li>
+        <li><a href="/puzzles/">Past puzzles: themes, clues and answers</a></li>
+        <li><a href="/about/">About %APP_NAME%</a></li>
+      </ul>
+    </section>
+    <footer class="wrap footer">
+      <a href="/how-to-play/">How to play</a><span aria-hidden="true">·</span>
+      <a href="/puzzles/">Past puzzles</a><span aria-hidden="true">·</span>
+      <a href="/about/">About</a><span aria-hidden="true">·</span>
+      <a href="/contact/">Contact</a><span aria-hidden="true">·</span>
+      <a href="/feedback/">Feedback</a><span aria-hidden="true">·</span>
+      <a href="/privacy/">Privacy</a>
+    </footer>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

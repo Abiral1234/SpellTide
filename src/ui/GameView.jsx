@@ -9,6 +9,7 @@ import { dictionary } from '../game-setup.js';
 import { loadWordList } from '@words';
 import { copyText } from '../platform/web.js';
 import { track } from '../platform/analytics.js';
+import { playCue, playReveal } from '../platform/cues.js';
 import { drawShareCard, shareImage, downloadBlob } from '../platform/shareCard.js';
 import { Countdown, StatsBlock, AdSlot, Icon, Modal } from './bits.jsx';
 
@@ -58,10 +59,12 @@ export default function GameView({ puzzle, record, saveRecord, stats, today, isT
     });
     if (error) {
       notify(ERRORS[error]?.(puzzle.length) ?? 'Try another word');
+      playCue('error');
       setShakeKey((k) => k + 1);
       return;
     }
     saveRecord(next);
+    playReveal(evaluation, FLIP_MS);
     if (isFinished(next)) notify('');
     setInput('');
     setFreshRow(next.guesses.length - 1);
@@ -78,6 +81,7 @@ export default function GameView({ puzzle, record, saveRecord, stats, today, isT
         : `${cheer.text}. ${unlimited ? 'Try another!' : 'Better luck tomorrow!'}`;
       setTimeout(() => {
         notify(text);
+        playCue(next.status);
         if (next.status === 'won') setParty(true);
       }, puzzle.length * FLIP_MS + 350);
       if (isDaily(next)) track(next.status === 'won' ? 'puzzle_won' : 'puzzle_lost', { score: scoreOf(next), clues: next.clues });
@@ -88,9 +92,14 @@ export default function GameView({ puzzle, record, saveRecord, stats, today, isT
   const onKey = useCallback((key) => {
     if (finished) return;
     if (key === 'enter') submit();
-    else if (key === 'back') setInput((s) => s.slice(0, -1));
-    else if (/^[a-z]$/.test(key)) setInput((s) => (s.length < puzzle.length ? s + key : s));
-  }, [finished, submit, puzzle.length]);
+    else if (key === 'back') {
+      if (input.length > 0) playCue('back');
+      setInput((s) => s.slice(0, -1));
+    } else if (/^[a-z]$/.test(key)) {
+      if (input.length < puzzle.length) playCue('key');
+      setInput((s) => (s.length < puzzle.length ? s + key : s));
+    }
+  }, [finished, submit, input.length, puzzle.length]);
 
   // Physical keyboard. In unlimited, Enter after a finished game starts the next one.
   useEffect(() => {
@@ -105,9 +114,11 @@ export default function GameView({ puzzle, record, saveRecord, stats, today, isT
         if (k === 'enter' && onNext) { e.preventDefault(); onNext(); }
         return;
       }
-      if (k === 'enter') { e.preventDefault(); onKey('enter'); }
-      else if (k === 'backspace') { e.preventDefault(); onKey('back'); }
-      else if (/^[a-z]$/.test(k)) onKey(k);
+      if (k === 'enter') { e.preventDefault(); onKey('enter'); return; }
+      if (k !== 'backspace' && !/^[a-z]$/.test(k)) return;
+      // Typing moves on from the last button used (a clue, Settings), so Enter submits the guess instead of pressing it again.
+      if (tag === 'BUTTON') e.target.blur();
+      if (k === 'backspace') { e.preventDefault(); onKey('back'); } else onKey(k);
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
@@ -131,6 +142,7 @@ export default function GameView({ puzzle, record, saveRecord, stats, today, isT
     const next = revealClue(record, { today, maxClues: MAX_CLUES });
     if (next === record) return;
     saveRecord(next);
+    playCue('clue');
     announce(`Clue ${next.clues}: ${puzzle.clues[next.clues - 1]}`);
     if (isDaily(next)) track('clue_revealed', { n: next.clues });
   };
@@ -341,7 +353,8 @@ function TileRow({ word, evaluation, animate, celebrate }) {
 /** ready: every letter is typed, so Enter will submit (it pulses to say so). */
 function Keyboard({ states, onKey, ready }) {
   return (
-    <div className="keyboard" role="group" aria-label="Keyboard">
+    // Clicks don't take focus, so Enter on a real keyboard submits instead of repeating the last letter clicked.
+    <div className="keyboard" role="group" aria-label="Keyboard" onMouseDown={(e) => e.preventDefault()}>
       {KEYBOARD_ROWS.map((row, r) => (
         <div className="kb-row" key={r}>
           {row.map((k) => {
