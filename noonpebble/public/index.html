@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Noonpebble · Small free browser games</title>
+<meta name="description" content="Small free games you can play right in your browser. Skate a frozen pond in Last Light, or guess the daily themed word in Spelltide. No sign-up.">
+<link rel="canonical" href="https://noonpebble.com/">
+<meta name="theme-color" content="#ffcb2e">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Noonpebble">
+<meta property="og:title" content="Noonpebble · Small free browser games">
+<meta property="og:description" content="Skate a frozen pond in Last Light, or guess the daily themed word in Spelltide. Free, no sign-up.">
+<meta property="og:url" content="https://noonpebble.com/">
+<meta property="og:image" content="https://noonpebble.com/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A pebble beach at noon with two large painted pebbles, one for each game">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;500;700&family=Fredoka:wght@600;700&family=Jost:wght@500&display=swap">
+<link rel="preload" as="image" href="/img/last-light-day.jpg">
+<link rel="stylesheet" href="/style.css">
+<meta name="google-adsense-account" content="ca-pub-3483574291894010">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3483574291894010" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"Noonpebble","url":"https://noonpebble.com/","hasPart":[
+{"@type":"VideoGame","name":"Last Light","url":"https://lastlight.noonpebble.com/","gamePlatform":"Web browser","isAccessibleForFree":true},
+{"@type":"VideoGame","name":"Spelltide","url":"https://spelltide.noonpebble.com/","gamePlatform":"Web browser","isAccessibleForFree":true}]}
+</script>
+</head>
+<body>
+
+<!-- Shared shapes: the two big stones' outlines, a small beach pebble, a lantern -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <clipPath id="stone-a" clipPathUnits="objectBoundingBox"><path d="M.02 .52C-.02 .24 .2 .03 .48 .01C.77 -.01 .97 .17 .99 .45C1.01 .78 .8 .98 .5 .99C.22 1 .05 .82 .02 .52Z"/></clipPath>
+  <clipPath id="stone-b" clipPathUnits="objectBoundingBox"><path d="M.01 .47C.02 .16 .26 -.01 .55 .01C.84 .03 1.01 .25 .99 .55C.97 .84 .76 1 .46 .99C.17 .98 0 .78 .01 .47Z"/></clipPath>
+  <symbol id="peb" viewBox="0 0 100 78">
+    <ellipse cx="50" cy="67" rx="45" ry="9" fill="#a8763f" opacity=".45"/>
+    <path fill="currentColor" d="M4 40C2 16 24 4 52 5C80 6 98 20 96 42C94 60 74 67 48 67C22 67 6 60 4 40Z"/>
+    <path fill="#0b2149" opacity=".2" d="M4 40C12 53 34 56 56 54C76 52 91 47 96 38C97 60 74 67 48 67C22 67 6 60 4 40Z"/>
+    <path fill="#fff" opacity=".5" d="M21 20C33 11 56 9 72 14C58 14 37 17 26 25C21 28 16 24 21 20Z"/>
+  </symbol>
+  <symbol id="lantern" viewBox="0 0 40 60">
+    <path d="M12 15a8 8 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="3"/>
+    <path d="M7 25 14 14h12l7 11z" fill="currentColor"/>
+    <path d="M10 25h20l2 25H8z" fill="#ffd866"/>
+    <path d="M17 33q3-7 6 0v14h-6z" fill="#fff6c9"/>
+    <path d="M10 25h3l-1 25H8zM27 25h3l2 25h-4zM9 35h22v2.5H9zM6 50h28v5H6z" fill="currentColor"/>
+  </symbol>
+</svg>
+
+<header class="hero" id="top">
+  <div class="sun" aria-hidden="true"></div>
+  <div class="sea" aria-hidden="true">
+    <svg viewBox="0 0 1200 200" preserveAspectRatio="none">
+      <g fill="#fff3c4">
+        <path d="M520 6h160l-14 4H534z"/><path d="M548 22h104l-10 5H558z" opacity=".9"/><path d="M500 42h190l-20 7H522z" opacity=".85"/>
+        <path d="M560 66h110l-12 7h-86z" opacity=".8"/><path d="M470 88h230l-26 9H498z" opacity=".7"/><path d="M540 118h150l-18 9H560z" opacity=".6"/>
+      </g>
+      <g fill="#7cc4ee" opacity=".55"><path d="M60 30h170l-20 4H84z"/><path d="M930 24h190l-22 4H950z"/><path d="M180 74h210l-26 6H206z"/><path d="M860 82h230l-26 6H886z"/><path d="M20 122h190l-26 7H48z"/></g>
+    </svg>
+  </div>
+  <div class="beach" aria-hidden="true">
+    <svg class="surf" viewBox="0 0 2400 90" preserveAspectRatio="none">
+      <path fill="#5bb4e4" d="M0 34C100 6 200 6 300 34S500 62 600 34S800 6 900 34S1100 62 1200 34S1400 6 1500 34S1700 62 1800 34S2000 6 2100 34S2300 62 2400 34V0H0Z"/>
+      <path fill="#fff" d="M0 34C100 6 200 6 300 34S500 62 600 34S800 6 900 34S1100 62 1200 34S1400 6 1500 34S1700 62 1800 34S2000 6 2100 34S2300 62 2400 34V48C2300 78 2200 78 2100 48S1900 20 1800 48S1600 78 1500 48S1300 20 1200 48S1000 78 900 48S700 20 600 48S400 78 300 48S100 20 0 48Z"/>
+    </svg>
+    <svg class="pebbles" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice">
+      <g color="#5c7391"><use href="#peb" x="40" y="120" width="120" height="94"/><use class="mid" href="#peb" x="742" y="96" width="92" height="72"/><use href="#peb" x="1500" y="262" width="150" height="117"/></g>
+      <g color="#f0674a"><use href="#peb" x="150" y="172" width="74" height="58"/><use href="#peb" x="1412" y="108" width="100" height="78"/><use class="mid" href="#peb" x="842" y="318" width="84" height="66"/></g>
+      <g color="#fffaf0"><use href="#peb" x="-30" y="236" width="150" height="117"/><use class="mid" href="#peb" x="800" y="140" width="66" height="51"/><use href="#peb" x="1490" y="176" width="84" height="66"/></g>
+      <g color="#c99a63"><use href="#peb" x="96" y="320" width="90" height="70"/><use class="mid" href="#peb" x="718" y="236" width="76" height="59"/><use href="#peb" x="1420" y="330" width="96" height="75"/></g>
+      <g color="#2c6fb7"><use class="mid" href="#peb" x="770" y="196" width="50" height="39"/><use href="#peb" x="206" y="366" width="62" height="48"/><use href="#peb" x="1362" y="180" width="52" height="41"/></g>
+    </svg>
+  </div>
+
+  <div class="title">
+    <h1>Noonpebble</h1>
+    <p>Small games you can play right in your browser. Free, with no sign-up.</p>
+  </div>
+
+  <!-- To add a game: copy one <a class="stone"> here and add a matching section below. -->
+  <nav class="stones" aria-label="Games">
+    <a class="stone lastlight" href="https://lastlight.noonpebble.com/">
+      <span class="rock"><span class="face"></span></span>
+      <strong>Last Light</strong>
+      <span class="what">Skate loops to light the lanterns before sundown</span>
+      <span class="play">Play</span>
+    </a>
+    <a class="stone spelltide" href="https://spelltide.noonpebble.com/">
+      <span class="rock"><span class="face">
+        <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs><linearGradient id="deep" x2="0" y2="1"><stop stop-color="#25bda4"/><stop offset="1" stop-color="#0a7a6c"/></linearGradient></defs>
+          <path fill="url(#deep)" d="M0 0h400v340H0z"/>
+          <circle cx="200" cy="106" r="60" fill="none" stroke="#fff" stroke-width="17"/><path d="M200 46a60 60 0 0 0 0 120z" fill="#fff"/>
+          <path d="M-20 262q35-34 70 0t70 0t70 0t70 0t70 0t70 0t70 0V340H-20z" fill="#076457"/>
+          <path d="M-20 262q35-34 70 0t70 0t70 0t70 0t70 0t70 0t70 0" fill="none" stroke="#ff8a63" stroke-width="17" stroke-linecap="round"/>
+          <g fill="#fff"><rect x="75" y="184" width="56" height="58" rx="12"/><rect x="140" y="178" width="56" height="58" rx="12"/><rect x="205" y="178" width="56" height="58" rx="12"/><rect x="270" y="184" width="56" height="58" rx="12"/></g>
+          <g font-family="Fredoka,sans-serif" font-weight="700" font-size="38" fill="#10243a" text-anchor="middle"><text x="103" y="226">T</text><text x="168" y="220">I</text><text x="233" y="220">D</text><text x="298" y="226">E</text></g>
+        </svg>
+      </span></span>
+      <strong>Spelltide</strong>
+      <span class="what">Guess the day’s themed word in seven tries</span>
+      <span class="play">Play</span>
+    </a>
+  </nav>
+</header>
+
+<main>
+  <section class="band ll" aria-labelledby="ll-h">
+    <img class="dusk" src="/img/last-light-dusk.jpg" width="1800" height="1221" loading="lazy" alt="Last Light at dusk: a skater glides between two glowing lanterns, with two more still to light">
+    <div class="copy">
+      <h2 id="ll-h">Last Light</h2>
+      <p>You’re on a frozen pond with 60 seconds of daylight and a scatter of unlit lanterns. Skate a full loop around one to light it and win back a little time. When the daylight runs out, the game is over.</p>
+      <p class="acts"><a class="go" href="https://lastlight.noonpebble.com/">Play Last Light</a> <a class="more" href="/last-light/">Rules, scoring and tips</a></p>
+      <p class="how">Steer with the arrow keys or WASD, and jump with Space. On a phone, use the buttons on screen.</p>
+    </div>
+    <ol class="rounds">
+      <li><svg aria-hidden="true"><use href="#lantern"/></svg><b>Round 1</b>Four lanterns and nothing in your way.</li>
+      <li><svg aria-hidden="true"><use href="#lantern"/></svg><b>Round 2</b>Geese wander onto the ice. Circle one to send it off.</li>
+      <li><svg aria-hidden="true"><use href="#lantern"/></svg><b>Round 3</b>The ice opens up. Jump the holes.</li>
+      <li><svg aria-hidden="true"><use href="#lantern"/></svg><b>Round 4</b>Catch several lanterns in one loop for far more points.</li>
+      <li><svg aria-hidden="true"><use href="#lantern"/></svg><b>Round 5</b>Hold a jump until the ring turns gold to land a quad.</li>
+    </ol>
+  </section>
+
+  <section class="band st" aria-labelledby="st-h">
+    <div class="copy">
+      <h2 id="st-h">Spelltide</h2>
+      <p>There’s one new puzzle a day. Each has a theme, such as Space, Bakery or Pirates, and a hidden word that fits it. A symbol under every letter shows how close you are, so you never have to tell colours apart.</p>
+      <p>If you’re stuck, reveal up to three clues for a point each. Lower scores are better. If one puzzle a day isn’t enough, Unlimited mode keeps them coming.</p>
+      <p class="acts"><a class="go" href="https://spelltide.noonpebble.com/">Play Spelltide</a> <a class="more" href="/spelltide/">See a full game</a></p>
+    </div>
+    <figure class="board">
+      <div class="top"><span>Theme<b>Ocean</b></span><b>4/7</b></div>
+      <div class="grid" role="img" aria-label="Example game. Guesses: shark, swell, wades, then the answer, waves.">
+        <i class="h">S</i><i>H</i><i class="h">A</i><i>R</i><i>K</i>
+        <i class="h">S</i><i class="h">W</i><i class="h">E</i><i>L</i><i>L</i>
+        <i class="f">W</i><i class="f">A</i><i>D</i><i class="f">E</i><i class="f">S</i>
+        <i class="f">W</i><i class="f">A</i><i class="f">V</i><i class="f">E</i><i class="f">S</i>
+      </div>
+      <figcaption><span><u class="f"></u>right spot</span><span><u class="h"></u>wrong spot</span><span><u></u>not in the word</span></figcaption>
+    </figure>
+    <div class="week">
+      <h3 id="tide">Words get longer as the week goes on</h3>
+      <ol id="days">
+        <li data-d="1"><span><i></i><i></i><i></i><i></i></span><b>Mon</b>4</li>
+        <li data-d="2"><span><i></i><i></i><i></i><i></i></span><b>Tue</b>4</li>
+        <li data-d="3"><span><i></i><i></i><i></i><i></i><i></i></span><b>Wed</b>5</li>
+        <li data-d="4"><span><i></i><i></i><i></i><i></i><i></i></span><b>Thu</b>5</li>
+        <li data-d="5"><span><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Fri</b>6</li>
+        <li data-d="6"><span><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Sat</b>6</li>
+        <li data-d="0"><span><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Sun</b>7</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <p class="name">Noonpebble</p>
+  <nav aria-label="Footer">
+    <a href="/last-light/">Last Light guide</a>
+    <a href="/spelltide/">Spelltide guide</a>
+    <a href="/about/">About</a>
+    <a href="/contact/">Contact</a>
+    <a href="/privacy/">Privacy</a>
+  </nav>
+  <svg viewBox="0 0 420 90" aria-hidden="true">
+    <g color="#5c7391"><use href="#peb" x="0" y="14" width="96" height="75"/></g><g color="#f0674a"><use href="#peb" x="92" y="34" width="70" height="55"/></g>
+    <g color="#fffaf0"><use href="#peb" x="164" y="4" width="110" height="86"/></g><g color="#2c6fb7"><use href="#peb" x="276" y="46" width="56" height="44"/></g><g color="#c99a63"><use href="#peb" x="334" y="26" width="82" height="64"/></g>
+  </svg>
+</footer>
+
+<script>
+{
+  // Mark today's word length on the Spelltide week chart (uses the visitor's own date).
+  const li = document.querySelector(`#days [data-d="${new Date().getDay()}"]`);
+  if (li) {
+    li.classList.add('today');
+    li.setAttribute('aria-current', 'date');
+    document.getElementById('tide').textContent = `Words get longer as the week goes on. Today’s has ${li.querySelectorAll('i').length} letters.`;
+  }
+}
+</script>
+</body>
+</html>
