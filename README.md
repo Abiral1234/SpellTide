@@ -32,6 +32,7 @@ npm run preview      # serve the production build
 | `src/data/answers.json` | Generated calendar: 365 × `{date, theme, word, clues[3], fact}`. |
 | `public/words/{4..7}.txt` | Valid-guess lists (from the MIT-licensed `an-array-of-english-words`, plus all answers). |
 | `how-to-play/` | Static, crawlable guide page with FAQ structured data (SEO). |
+| `strategy/` | Static strategy guide. Its figures come from `npm run openers`. |
 | `privacy/` | Static privacy policy (game data, analytics, AdSense cookies). |
 | `feedback/` | Feedback form. Posts to `functions/api/feedback.js` (a Cloudflare Pages Function), which stores messages in the KV namespace bound in `wrangler.toml`. Read them with `npm run feedback`. To try the form locally: `npm run build && npx wrangler pages dev dist`. |
 | `about/`, `contact/` | Static About and Contact pages (the contact email comes from `CONTACT_EMAIL`). |
@@ -82,30 +83,29 @@ Events: `first_visit`, `return_d1`, `return_d7`, `share_click` (text), `share_im
 Also turn on **Cloudflare Web Analytics** (free, cookieless) in the Pages dashboard for page views.
 
 ## AdSense setup (prepared, switched off)
-Ads appear in three places only: the bottom of the results popup, the archive page and the
-How to play page. The game screen stays ad-free. All switches are in `ADS` in `src/config.js`.
+Ads can appear in two places: under the About text on the game page, well below the keyboard, and
+on the How to play and Strategy pages. The board, popups and archive list stay ad-free, because
+Google doesn't allow ads on screens used for alerts or navigation, and asks for at least 150px
+between an ad and a game. The installed app shows none. All switches are in `ADS` in `src/config.js`.
 
-1. **Domain.** `spelltide.pages.dev` works: `pages.dev` is on the Public Suffix List, so it counts
-   as its own root domain and `/ads.txt` there is valid. If you later move to a custom domain, add
-   the new domain as a site in AdSense too.
-2. **Privacy page.** `/privacy/` is already built and linked from the footers. Set `CONTACT_EMAIL`
-   in `src/config.js` so it shows a contact address.
-3. **Apply.** Sign up at https://adsense.google.com with your domain. Put your publisher ID
-   (`ca-pub-…`) in `ADS.adsenseClient` and deploy. That alone adds Google's AdSense code and the
-   verification meta tag to the `<head>` of every page, and generates `/ads.txt`. Leave
-   `ADS.enabled` false and request a review (days to weeks).
-4. **Consent.** In AdSense → Privacy & messaging, create the European regulations (GDPR) message.
+1. **Domain.** AdSense reviews the root domain, `noonpebble.com`, and that covers this subdomain.
+   The root site needs the AdSense code and `/ads.txt` too (it's a separate Cloudflare project).
+2. **Apply.** Add `noonpebble.com` as a site in AdSense. The publisher ID (`ca-pub-…`) goes in
+   `ADS.adsenseClient`, which adds Google's code and the verification meta tag to every page and
+   generates `/ads.txt`. Leave `ADS.enabled` false and request a review (days to weeks).
+3. **Consent.** In AdSense → Privacy & messaging, create the European regulations (GDPR) message.
    No code is needed.
-5. **After approval.** In AdSense → Ads → By ad unit, create three responsive display units. Put
-   their IDs in `ADS.slots` (`endScreen`, `archive`, `guide`), set `ADS.enabled = true`, and deploy.
-6. **Keep Auto ads off** in AdSense → Ads → By site. Anchor and side-rail ads would cover the
+4. **After approval.** In AdSense → Ads → By ad unit, create two responsive display units. Put
+   their IDs in `ADS.slots` (`home`, `guide`), set `ADS.enabled = true`, and deploy.
+5. **Keep Auto ads off** in AdSense → Ads → By site. Anchor and side-rail ads would cover the
    keyboard and break the one-screen layout.
 
 In `npm run dev`, units are marked `data-adtest="on"`, so local testing never counts as real
 impressions. The single-file preview build never includes ads.
 
 ## Paid archive (prepared, switched off)
-- Archive: `#archive` lists past puzzles. With `ARCHIVE.requiresPass`, unplayed past days are locked.
+- Archive: `#archive` lists past puzzles. With `ARCHIVE.requiresPass`, unplayed past days
+  can't be replayed and link to their public page under `/puzzles/` instead.
   Hook payments into `src/platform/entitlements.js` (e.g. a Stripe Payment Link plus a Pages Function that verifies a license key).
 
 ## Deploy to Cloudflare Pages (free)
@@ -150,4 +150,4 @@ npm run deploy                      # builds and uploads dist/ to project "spell
 (word lists inlined, no service worker) for sharing as a single page.
 
 
-Live at: https://spelltide.pages.dev/
+Live at: https://spelltide.noonpebble.com/ (https://spelltide.pages.dev/ redirects there for now, through a Bulk Redirect rule in the Cloudflare dashboard)

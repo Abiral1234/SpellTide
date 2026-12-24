@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { ADS, MAX_GUESSES } from '../config.js';
+import { MAX_GUESSES } from '../config.js';
 import { SYMBOLS, LABELS, HIT, NEAR, MISS, msUntilNextDay, formatCountdown, weekdayOf } from '../core/index.js';
 import { WORD_LENGTH_BY_WEEKDAY } from '../config.js';
 
@@ -42,9 +42,6 @@ export const Icon = {
   ),
   close: (
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
-  ),
-  lock: (
-    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
   ),
 };
 
@@ -137,57 +134,6 @@ export function StatsBlock({ stats, highlight }) {
           : `Average score ${stats.avgScore.toFixed(1)} · score = guesses + clues, lower is better.`}
       </p>
     </div>
-  );
-}
-
-const adsOn = (slot) => Boolean(ADS.enabled && ADS.adsenseClient && ADS.slots[slot]) && import.meta.env.MODE !== 'singlefile';
-
-function loadAdScript() {
-  if (document.querySelector('script[src*="adsbygoogle.js"]')) return; // already in <head> (see vite.config.js)
-  const s = document.createElement('script');
-  s.async = true;
-  s.dataset.ads = '1';
-  s.crossOrigin = 'anonymous';
-  s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS.adsenseClient}`;
-  document.head.appendChild(s);
-}
-
-/**
- * One AdSense unit. Renders nothing until ADS is configured (see config.js).
- * The ad is requested once, as soon as the slot has a width: the results popup stays
- * mounted (hidden) while closed, and AdSense can't fill a 0px slot ("availableWidth=0").
- * A ResizeObserver fires the moment a hidden slot gets laid out, e.g. when the popup opens.
- */
-export function AdSlot({ slot }) {
-  const ref = useRef(null);
-  const on = adsOn(slot);
-  useEffect(() => {
-    const el = ref.current;
-    if (!on || !el) return undefined;
-    const request = () => {
-      loadAdScript();
-      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch { /* ad blockers, etc. */ }
-    };
-    // Already laid out (archive page): request now. Hidden (closed popup): wait until it gets a width.
-    if (el.offsetWidth > 0) { request(); return undefined; }
-    const ro = new ResizeObserver(() => {
-      if (el.offsetWidth === 0) return;
-      ro.disconnect();
-      request();
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [on, slot]);
-  if (!on) return null;
-  return (
-    <aside className="ad-slot" aria-label="Advertisement">
-      <span className="ad-label">Advertisement</span>
-      <ins
-        ref={ref} className="adsbygoogle" style={{ display: 'block' }}
-        data-ad-client={ADS.adsenseClient} data-ad-slot={ADS.slots[slot]} data-ad-format="auto" data-full-width-responsive="true"
-        data-adtest={import.meta.env.DEV ? 'on' : undefined}
-      />
-    </aside>
   );
 }
 

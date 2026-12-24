@@ -19,7 +19,7 @@ export const CONTACT_EMAIL = 'abiral.pokhrel99@gmail.com';
 export const MAKER_NAME = 'Abiral';
 
 /** Public URL of the deployed site (no trailing slash). Update after adding a custom domain. */
-export const SITE_URL = 'https://spelltide.pages.dev';
+export const SITE_URL = 'https://spelltide.noonpebble.com';
 
 /** Local date of puzzle #1 (YYYY-MM-DD). Changing it after launch renumbers every puzzle. */
 export const START_DATE = '2026-11-07';
@@ -50,12 +50,14 @@ export const ANALYTICS = {
  *  adsenseClient alone adds Google's AdSense code + verification meta tag to every page's <head>
  *  and generates /ads.txt, which is what site review needs. No ads show until approval.
  *  enabled turns the ad units on; only flip it after approval, once the slot IDs are filled in.
- *  Ads appear in the results popup, the archive and the How to play page, never on the game screen.
+ *  home: under the About text on the game page, well below the keyboard. guide: the How to play and
+ *  Strategy pages. Popups and the archive list stay ad-free: Google doesn't allow ads on screens used
+ *  for alerts or navigation. The installed app shows none either (see src/ads.js).
  *  Keep Auto ads OFF in the AdSense dashboard: anchor ads would cover the keyboard. */
 export const ADS = {
   enabled: false,
   adsenseClient: 'ca-pub-3483574291894010',
-  slots: { endScreen: '', archive: '', guide: '' }, // ad-unit IDs (data-ad-slot) from AdSense → Ads → By ad unit
+  slots: { home: '', guide: '' }, // ad-unit IDs (data-ad-slot) from AdSense → Ads → By ad unit
 };
 
 /** Unlimited mode: random themed puzzles, as many as you like.
@@ -66,11 +68,10 @@ export const UNLIMITED = {
   recentMemory: 150, // avoid repeating any of the last N unlimited words while others remain
 };
 
-/** Past-puzzle archive. With requiresPass=true, past days show a lock
- *  until a pass exists (see src/platform/entitlements.js). */
+/** Past-puzzle archive. With requiresPass=true, past days can't be replayed until a pass exists
+ *  (see src/platform/entitlements.js); they open their page under /puzzles/ instead. */
 export const ARCHIVE = {
   enabled: true,
   requiresPass: true,
   freeRecentDays: 0, // e.g. 3 = the last 3 days are free to replay
-  passName: 'Archive Pass',
 };

@@ -5,6 +5,7 @@ import {
   evaluateGuess, isFinished, scoreOf, newRecord,
   upcomingDailyWords, pickUnlimited, unlimitedPuzzle, newUnlimitedStats, recordUnlimitedResult, summarizeUnlimited,
 } from '../core/index.js';
+import { lastPublicDate } from '../core/pastPuzzles.js';
 import { book, bank, HAS_GUIDE_PAGE } from '../game-setup.js';
 import { store, todayKey, applyTheme } from '../platform/web.js';
 import { initAnalytics, track } from '../platform/analytics.js';
@@ -12,7 +13,7 @@ import { setCues, playCue, isTouchDevice, canPlaySound, canVibrate } from '../pl
 import { hasArchivePass } from '../platform/entitlements.js';
 import GameView from './GameView.jsx';
 import { markSvg } from './brand.js';
-import { Icon, Legend, Modal, StatsBlock, SymbolWord, Switch, AdSlot, TideGauge } from './bits.jsx';
+import { Icon, Legend, Modal, StatsBlock, SymbolWord, Switch, TideGauge } from './bits.jsx';
 
 const THEMES = [['light', 'Light'], ['dark', 'Dark'], ['system', 'Match device']];
 
@@ -176,7 +177,7 @@ export default function App() {
     isGame = canPlayArchive(route.date, today, records);
     main = isGame
       ? <DailyGame key={route.date} date={route.date} records={records} saveRecord={saveRecord} stats={stats} {...shared} />
-      : <Paywall date={route.date} />;
+      : <PastDay date={route.date} />;
   } else {
     isGame = true;
     main = <DailyGame key={today} date={today} records={records} saveRecord={saveRecord} stats={stats} installPrompt={installPrompt} {...shared} />;
@@ -288,6 +289,11 @@ function canPlayArchive(date, today, records) {
   return daysBetween(date, today) <= ARCHIVE.freeRecentDays;
 }
 
+/** The past-puzzle page for a day, or null until its answer is public (or in the single-file build). */
+function puzzlePage(date) {
+  return HAS_GUIDE_PAGE && date <= lastPublicDate() ? `/puzzles/${book.get(date).number}/` : null;
+}
+
 function ArchiveView({ today, records }) {
   const dates = book.pastDates(today);
   const locked = ARCHIVE.requiresPass && !hasArchivePass();
@@ -297,11 +303,9 @@ function ArchiveView({ today, records }) {
       <h1 id="archive-title" className="theme-name">Archive</h1>
       {locked && (
         <div className="pass-card">
-          <p className="eyebrow">{ARCHIVE.passName} · coming soon</p>
-          <p>Replay every past puzzle, with its clues and fun facts. Days you already played stay open for free.</p>
+          <p>Pick a past day to see its theme, clues, answer and a fun fact. Days you've played open your own board.</p>
         </div>
       )}
-      <AdSlot slot="archive" />
       {dates.length === 0 ? (
         <p className="muted">Puzzle No. 1 is today. Past puzzles will show up here from tomorrow.</p>
       ) : (
@@ -313,13 +317,13 @@ function ArchiveView({ today, records }) {
             const result = r && isFinished(r) ? (r.status === 'won' ? `Score ${scoreOf(r)}` : 'Missed') : r ? 'In progress' : '';
             return (
               <li key={d}>
-                <a className={`archive-row ${open ? '' : 'is-locked'}`} href={`#day-${d}`}>
+                <a className={`archive-row ${open ? '' : 'is-locked'}`} href={open ? `#day-${d}` : puzzlePage(d) ?? `#day-${d}`}>
                   <span className="a-no tabular">No. {p.number}</span>
                   <span className="a-main">
                     <span className="a-theme">{p.theme}</span>
                     <span className="muted small">{weekdayName(d)}, {formatDateShort(d)} · {p.length} letters</span>
                   </span>
-                  <span className="a-result small">{result || (open ? 'Play' : <span className="lock" aria-label="Locked">{Icon.lock}</span>)}</span>
+                  <span className="a-result small">{result || (open ? 'Play' : puzzlePage(d) ? 'Answer' : 'Soon')}</span>
                 </a>
               </li>
             );
@@ -330,17 +334,21 @@ function ArchiveView({ today, records }) {
   );
 }
 
-function Paywall({ date }) {
+/** A past day that can't be replayed: points to its public page instead. */
+function PastDay({ date }) {
   const p = book.get(date);
+  const page = puzzlePage(date);
   return (
     <section className="archive">
       <a className="btn-ghost back" href="#archive">{Icon.back} Archive</a>
       <p className="eyebrow">No. {p.number} · {formatDateShort(date)}</p>
       <h1 className="theme-name">{p.theme}</h1>
       <div className="pass-card">
-        <p className="eyebrow">{ARCHIVE.passName} · coming soon</p>
-        <p>Past puzzles will be part of the {ARCHIVE.passName}. Today's puzzle is always free.</p>
-        <a className="btn-primary" href="#daily">Play today's puzzle</a>
+        {page
+          ? <p>This day is over. You can still see its clues, answer and fun fact.</p>
+          : <p>This puzzle is still being played in some time zones. Its clues and answer appear here once the day has ended everywhere.</p>}
+        {page && <a className="btn-primary" href={page}>See the clues and answer</a>}
+        <a className={page ? 'btn-ghost' : 'btn-primary'} href="#daily">Play today's puzzle</a>
       </div>
     </section>
   );

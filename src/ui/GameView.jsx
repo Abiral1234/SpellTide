@@ -11,7 +11,7 @@ import { copyText } from '../platform/web.js';
 import { track } from '../platform/analytics.js';
 import { playCue, playReveal } from '../platform/cues.js';
 import { drawShareCard, shareImage, downloadBlob } from '../platform/shareCard.js';
-import { Countdown, StatsBlock, AdSlot, Icon, Modal } from './bits.jsx';
+import { Countdown, StatsBlock, Icon, Modal } from './bits.jsx';
 
 const ERRORS = {
   length: (n) => `Use all ${n} letters`,
@@ -516,9 +516,6 @@ function EndPanel({ puzzle, record, stats, isToday, notify, onRollover, installP
       {installPrompt && (
         <button type="button" className="btn-ghost install" onClick={installPrompt}>Install {GAME_NAME} on this device</button>
       )}
-
-      {/* Last, below everything you can tap, so it's never mistaken for a game button. */}
-      <AdSlot slot="endScreen" />
     </div>
   );
 }

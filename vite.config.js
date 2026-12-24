@@ -5,27 +5,21 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 import { fileURLToPath } from 'node:url';
 import * as cfg from './src/config.js';
 import { publicNumbers } from './src/core/pastPuzzles.js';
+import { adSlotHtml } from './src/ads.js';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 
 // Google AdSense (see ADS in src/config.js). The client ID alone adds Google's AdSense code
 // and the verification meta tag to every page's <head>, plus /ads.txt (see seoFiles).
 const adsClient = cfg.ADS.adsenseClient;
-const adsGuideOn = Boolean(cfg.ADS.enabled && adsClient && cfg.ADS.slots.guide);
 const ADS_HEAD = adsClient
   ? `<meta name="google-adsense-account" content="${adsClient}" />
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsClient}" crossorigin="anonymous"></script>`
   : '';
-const ADS_GUIDE_SLOT = adsGuideOn
-  ? `<aside class="ad-slot" aria-label="Advertisement"><span class="ad-label">Advertisement</span>
-        <ins class="adsbygoogle" style="display:block" data-ad-client="${adsClient}" data-ad-slot="${cfg.ADS.slots.guide}" data-ad-format="auto" data-full-width-responsive="true"></ins>
-        <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
-      </aside>`
-  : '';
 
 // Fills %APP_NAME%, %SITE_URL% … in every HTML page from src/config.js.
 // The single-file preview build never carries ad code.
-function siteTokens({ single = false } = {}) {
+function siteTokens({ single = false, dev = false } = {}) {
   const tokens = {
     APP_NAME: cfg.GAME_NAME, TAGLINE: cfg.TAGLINE, DESCRIPTION: cfg.DESCRIPTION, SITE_URL: cfg.SITE_URL,
     STORAGE_PREFIX: cfg.STORAGE_PREFIX, MAX_GUESSES: cfg.MAX_GUESSES, MAX_CLUES: cfg.MAX_CLUES,
@@ -35,7 +29,8 @@ function siteTokens({ single = false } = {}) {
       ? `<script defer src="${cfg.ANALYTICS.umamiScriptUrl}" data-website-id="${cfg.ANALYTICS.umamiWebsiteId}"></script>`
       : '',
     ADS_HEAD: single ? '' : ADS_HEAD,
-    ADS_GUIDE_SLOT: single ? '' : ADS_GUIDE_SLOT,
+    ADS_HOME_SLOT: single ? '' : adSlotHtml(cfg.ADS, 'home', { test: dev }),
+    ADS_GUIDE_SLOT: single ? '' : adSlotHtml(cfg.ADS, 'guide', { test: dev }),
     CONTACT: cfg.CONTACT_EMAIL
       ? `Questions about privacy? Email <a href="mailto:${cfg.CONTACT_EMAIL}">${cfg.CONTACT_EMAIL}</a>.`
       : 'Questions about privacy? Contact the site owner.',
@@ -66,7 +61,7 @@ function seoFiles() {
       const today = new Date().toISOString().slice(0, 10);
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\n\nSitemap: ${cfg.SITE_URL}/sitemap.xml\n` });
       const pages = [
-        ['/', 'daily', '1.0'], ['/how-to-play/', 'monthly', '0.8'], ['/puzzles/', 'daily', '0.8'], ['/about/', 'monthly', '0.5'],
+        ['/', 'daily', '1.0'], ['/how-to-play/', 'monthly', '0.8'], ['/strategy/', 'monthly', '0.8'], ['/puzzles/', 'daily', '0.8'], ['/about/', 'monthly', '0.5'],
         ['/contact/', 'yearly', '0.3'], ['/feedback/', 'yearly', '0.3'], ['/privacy/', 'yearly', '0.3'],
         // Past puzzles public at build time; later ones are found through /puzzles/, which a Pages Function keeps current.
         ...publicNumbers(cfg.START_DATE).map((n) => [`/puzzles/${n}/`, 'yearly', '0.5']),
@@ -84,11 +79,11 @@ function seoFiles() {
   };
 }
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
   const single = mode === 'singlefile'; // one self-contained HTML file for previews
   return {
     plugins: [
-      siteTokens({ single }),
+      siteTokens({ single, dev: command === 'serve' }),
       react(),
       single
         ? viteSingleFile()
@@ -135,7 +130,7 @@ export default defineConfig(({ mode }) => {
     },
     build: single
       ? { outDir: 'dist-single', emptyOutDir: true, copyPublicDir: false }
-      : { rolldownOptions: { input: { main: here('./index.html'), howto: here('./how-to-play/index.html'), privacy: here('./privacy/index.html'), feedback: here('./feedback/index.html'),
+      : { rolldownOptions: { input: { main: here('./index.html'), howto: here('./how-to-play/index.html'), strategy: here('./strategy/index.html'), privacy: here('./privacy/index.html'), feedback: here('./feedback/index.html'),
           about: here('./about/index.html'), contact: here('./contact/index.html'), puzzles: here('./puzzles/index.html'), notfound: here('./404.html') } } },
     test: { include: ['tests/**/*.test.js'] },
   };
